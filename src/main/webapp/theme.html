@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Theme Switcher</title>
+    <style>
+        body {
+            transition: 0.3s;
+            font-family: sans-serif;
+            text-align: center;
+            padding-top: 50px;
+        }
+        button { margin: 10px; padding: 10px 20px; }
+    </style>
+</head>
+<body>
+<h1 id="status">Loading theme...</h1>
+<button onclick="setTheme('light')">Light</button>
+<button onclick="setTheme('dark')">Dark</button>
+
+<script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    function applyTheme(theme) {
+        document.body.style.backgroundColor = theme === 'dark' ? '#222' : '#fff';
+        document.body.style.color = theme === 'dark' ? '#eee' : '#111';
+        document.getElementById('status').innerText = `Current theme: ${theme}`;
+    }
+
+    function setTheme(theme) {
+        fetch('/set-theme', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'theme=' + theme
+        }).then(() => {
+            applyTheme(theme);
+        });
+    }
+
+    // Apply on page load
+    const currentTheme = getCookie('theme') || 'light';
+    applyTheme(currentTheme);
+</script>
+</body>
+</html>
